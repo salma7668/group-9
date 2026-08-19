@@ -14,7 +14,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='omar',
-    maintainer_email='“omargomaa9102006@gmail.com”',
+    maintainer_email='omargomaa9102006@gmail.com',
     description='TODO: Package description',
     license='Apache-2.0',
     extras_require={
