@@ -13,16 +13,15 @@ class MyNode(Node):
         m = Bool()
         m.data = True
         self.publisher_c.publish(m)
-        self.direction = -1.0
         self.get_logger().info("started")
+
     def move(self):
         message = Twist()
         message.linear.x = 0.0 
         message.linear.y = 0.0
-        message.angular.z = 1.0
+        message.angular.z = 0.0
         message.angular.x = 0.0
         message.angular.y = 0.0
-        self.direction *= -1
         self.publisher_.publish(message)
 
 

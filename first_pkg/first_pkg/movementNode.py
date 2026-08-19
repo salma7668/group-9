@@ -4,7 +4,7 @@ from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 import time
-
+import math
 
 class actionServer(Node):
     def __init__(self):
@@ -38,10 +38,10 @@ class actionServer(Node):
             angle_turned = self.current_yaw - start_angle
 
             # handle passing the 180-degree boundary (-pi / +pi)
-            if angle_turned > 3.14159:
-                angle_turned -= 2 * 3.14159
-            elif angle_turned < -3.14159:
-                angle_turned += 2 * 3.14159
+            if angle_turned > math.pi:
+                angle_turned -= 2 * math.pi
+            elif angle_turned < -math.pi:
+                angle_turned += 2 * math.pi
 
             # stop condition: reached or exceeded target angle
             if abs(angle_turned) >= abs(Yaw):
@@ -56,18 +56,14 @@ class actionServer(Node):
 
     def current_pose(self,msg:Odometry):
         self.Pose = (msg.pose.pose.position.x , msg.pose.pose.position.y )
-        self.current_yaw = (msg.pose.pose.orientation.z,msg.pose.pose.orientation.w)
-        time.sleep(1)
-        output = f"""
-                     Pos:{self.Pose}
-                     orientation:{self.current_yaw}
-                     Linear :{(msg.twist.twist.linear.x,msg.twist.twist.linear.y)}
-                     angular: {(msg.twist.twist.angular.z)}"""
+        self.current_yaw = math.pi*msg.pose.pose.orientation.z
+        self.get_logger().info(f"yaw: {self.current_yaw}")
 
 def main(args = None):
     rclpy.init(args=args)
     node = actionServer()
-    rclpy.spin(node)
+    node.moveYaw(math.pi / 2)
+    
     rclpy.shutdown()    
 
 if __name__ == "__main__":
