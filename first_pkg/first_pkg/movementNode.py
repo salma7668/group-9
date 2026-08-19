@@ -1,7 +1,9 @@
 #! /usr/bin/env python3
-import rclpy 
-from rclpy.node import Node
+import math
+import time
+import rclpy
 from geometry_msgs.msg import Twist
+from rclpy.node import Node
 from nav_msgs.msg import Odometry
 from rclpy.action import ActionServer
 from rclpy.callback_groups import ReentrantCallbackGroup
@@ -85,7 +87,7 @@ class actionServer(Node):
             feedback_msg.current_distance=distance_moved
             goal_handle.publish_feedback(feedback_msg)
 
-            if distance_moved>=abs(x):
+            if distance_moved >= abs(x):
                 break
 
             self.publisher_.publish(controlVel)
@@ -96,8 +98,8 @@ class actionServer(Node):
         controlVel.linear.z=0.0  
         self.publisher_.publish(controlVel)  
 
-        self.get_logger().info("moved forwared successfully")
-
+        self.get_logger().info('moved forwared successfully')
+ 
 
     def moveYaw(self, yaw, goal_handle):
         start_angle = self.current_yaw
