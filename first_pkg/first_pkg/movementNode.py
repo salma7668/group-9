@@ -3,6 +3,7 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
+from std_srvs.srv import SetBool
 import time
 import math
 
@@ -27,7 +28,7 @@ class actionServer(Node):
         
 
         twist = Twist()
-        speed = 0.4
+        speed = 0.8
         twist.angular.z = speed if Yaw > 0 else -speed #set the rotation direction (positive = left, negative = right)
 
         
@@ -59,11 +60,30 @@ class actionServer(Node):
         self.current_yaw = math.pi*msg.pose.pose.orientation.z
         self.get_logger().info(f"yaw: {self.current_yaw}")
 
+
+    def gate_toggle_service(self):
+        cleint = self.create_client(SetBool,"/toggle_walls_1_2")
+        while not cleint.wait_for_service(1.0):
+            self.get_logger().warn("waiting for gate service....")
+        request = SetBool.Request()
+        request.data = request.data == False  #toggle
+
+        future = cleint.call_async(request)
+        self.get_logger().info("gate service toggled")
+        
+
+
 def main(args = None):
     rclpy.init(args=args)
     node = actionServer()
-    node.moveYaw(math.pi / 2)
-    
+    node.moveYaw((math.pi + 0.5) / 2)
+    node.gate_toggle_service()
+    time.sleep(1)
+    #moveX(1)  ......
+    #node.gate_toggle_service()
+    #moveX(1)  ......
+    node.moveYaw(-(math.pi + 0.9) / 2)
+    #moveX(3) .....
     rclpy.shutdown()    
 
 if __name__ == "__main__":
