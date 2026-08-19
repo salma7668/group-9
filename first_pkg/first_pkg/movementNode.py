@@ -3,9 +3,11 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
+from rclpy.action import ActionServer
 from std_srvs.srv import SetBool
 import time
 import math
+from first_pkg.action import MoveX
 
 class actionServer(Node):
     def __init__(self):
@@ -17,9 +19,58 @@ class actionServer(Node):
         self.get_logger().info("started")
 
 
-    def moveX(self,x):
-        #implement action not just a function
-        pass
+        self._action_Server=ActionServer(self,MoveX,'/move_robot',self.execute_callback)
+        self.get_logger().info("Action server started")
+
+    def execute_callback(self,goal_handle):
+        distance=goal_handle.request.distance
+        
+        self.get_logger().info("Received distance")
+        self.moveX(distance,goal_handle)
+        goal_handle.succeed()
+
+      
+        result=MoveX.Result()
+        result.success=True
+        return result
+
+
+
+    def moveX(self,x,goal_handle):
+        #implement action not just a function 
+        start_x=self.Pose[0]
+        controlVel=Twist()
+            
+        controlVel.linear.x=0.5;                                                                                                    
+        controlVel.linear.y=0.0;
+        controlVel.linear.z=0.0;
+        while rclpy.ok():
+            rclpy.spin_once(self)
+            distance_moved=abs(self.Pose[0]-start_x)
+
+            feedback_msg=MoveX.Feedback();
+            feedback_msg.current_distance=distance_moved
+            goal_handle.publish_feedback(feedback_msg)
+
+            if distance_moved>=abs(x):
+                break
+
+            self.publisher_.publish(controlVel)
+
+        controlVel.linear.x=0.0;                                                                                                    
+        controlVel.linear.y=0.0;
+        controlVel.linear.z=0.0;  
+        self.publisher_.publish(controlVel)  
+
+        self.get_logger().info("moved forwared successfully")
+
+
+
+
+        
+      
+
+        
 
     def moveYaw(self,Yaw):
         rclpy.spin_once(self)
